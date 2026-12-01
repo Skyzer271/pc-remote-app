@@ -14,8 +14,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
-      - run: gradle assembleDebug --no-daemon
+      - name: Projekt finden und bauen
+        run: |
+          FILE=$(find . -name settings.gradle.kts -not -path './.git/*' | head -n1)
+          if [ -z "$FILE" ]; then
+            echo "Keine settings.gradle.kts gefunden. Dateien im Repository:"
+            find . -maxdepth 3 -not -path './.git/*' | sort
+            exit 1
+          fi
+          DIR=$(dirname "$FILE")
+          echo "Projektordner: $DIR"
+          cd "$DIR"
+          gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: PCRemote-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: "**/build/outputs/apk/debug/app-debug.apk"
